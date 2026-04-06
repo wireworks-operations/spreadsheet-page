@@ -295,6 +295,7 @@
       align-items: center;
       /* columns set dynamically with JS via CSS variable */
       grid-template-columns: var(--grid-cols);
+      overflow: hidden;
     }
 
     .col-header {
@@ -306,8 +307,13 @@
       border-right: 1px solid var(--md-outline-strong);
       user-select: none;
       font-weight: 600;
+      transition: background 0.2s, color 0.2s;
     }
     .col-header:last-child { border-right: none; }
+    .col-header.active {
+      background: var(--md-primary);
+      color: #fff;
+    }
 
     .col-resize {
       position: absolute;
@@ -345,6 +351,11 @@
       user-select: none;
       font-weight: 600;
       height: 100%;
+      transition: background 0.2s, color 0.2s;
+    }
+    .row-header.active {
+      background: var(--md-primary);
+      color: #fff;
     }
 
     .row-resize {
@@ -373,6 +384,9 @@
       white-space: nowrap;
     }
     .cell:nth-child(odd) { background: var(--cell-bg); }
+    .cell:hover {
+      background: var(--md-surface-2);
+    }
     .cell:focus {
       box-shadow: var(--md-focus) inset, var(--md-focus);
       border-color: var(--md-primary);
@@ -465,7 +479,7 @@
     <!-- Sheet -->
     <section class="sheet-wrap" aria-label="Spreadsheet">
       <div class="headers">
-        <div class="corner has-tooltip" data-tooltip="Select All\n(placeholder)" aria-hidden="true">◻︎</div>
+        <div class="corner has-tooltip material-icons" data-tooltip="Select All\n(placeholder)" aria-hidden="true" style="font-size: 20px;">select_all</div>
         <div id="colHeaders" class="col-headers" aria-hidden="true"></div>
       </div>
       <div id="grid" class="grid" role="grid" aria-rowcount="20" aria-colcount="10" aria-label="Grid">
@@ -527,6 +541,11 @@
     /*** DOM refs ***/
     const grid = $('#grid');
     const colHeaders = $('#colHeaders');
+
+    // Scroll synchronization
+    grid.addEventListener('scroll', () => {
+      colHeaders.scrollLeft = grid.scrollLeft;
+    });
     const formulaInput = $('#formulaInput');
     const themeToggle = $('#themeToggle');
     const statusSelection = $('#statusSelection');
@@ -651,6 +670,13 @@
       $$('.cell.selected').forEach(n => n.classList.remove('selected'));
       const node = getCellNode(col, row);
       if (node) node.classList.add('selected');
+
+      // Highlight headers
+      $$('.col-header.active, .row-header.active').forEach(n => n.classList.remove('active'));
+      const ch = colHeaders.querySelector(`.col-header[data-col="${col}"]`);
+      if (ch) ch.classList.add('active');
+      const rh = grid.querySelector(`.row-header[data-row="${row}"]`);
+      if (rh) rh.classList.add('active');
     }
 
     formulaInput.addEventListener('keydown', e => {
